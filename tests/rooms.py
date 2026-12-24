@@ -85,7 +85,7 @@ class Files(unittest.TestCase):
         self.assertEqual([page.name for page in stamp.pages(ROOT) if stamp.stamped(page) != page.read_text(encoding="utf-8")], [], "run python3 stamp.py")
 
     def test_the_company_is_named_the_way_the_law_asks(self):
-        footer = re.search(r"<footer>(.*)</footer>", (ROOT / "index.html").read_text(encoding="utf-8"))[1]
+        footer = re.search(r"<footer>(.*)</footer>", (ROOT / "index.html").read_text(encoding="utf-8").replace("&nbsp;", " "))[1]
         for part in ("Kenn Mann Massage and Bodywork Limited", "Registered in Scotland, number SC854327", "Registered office: 4th Floor", "G2 4HG"):
             self.assertIn(part, footer)
 

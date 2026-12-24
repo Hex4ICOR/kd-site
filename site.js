@@ -91,7 +91,7 @@
     if (!at) return $('pc').focus();
     $('pc').value = at; $('pc').blur(); $('pc-typed').textContent = at;
     leave(e.target.action + '#' + encodeURIComponent(at), `<h1>Book a free taster</h1><section class="box"><div class="site"><b class="code" data-fly="at">${at}</b><span>Finding your times…</span></div><div></div><p></p></section>
-      <footer class="fine">Allow an hour in all. That covers setting up, two sessions, and packing away.</footer>`, 'Change office');
+      <footer class="fine"><p>Allow an hour in all. That covers setting up, two sessions, and packing away.</p><p>${foot.innerHTML}</p></footer>`, 'Change office');
   };
   // A reminder at 10:00 on the next working day, leaving out Christmas and New Year.
   const next = (() => { const d = new Date(lon().today + 'T12:00:00Z'); let day, n = 0; do { d.setUTCDate(d.getUTCDate() + 1); day = d.toISOString().slice(0, 10); n++; }
