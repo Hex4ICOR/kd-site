@@ -6,6 +6,7 @@ With Python Playwright: python3 -m unittest discover -s tests -p "*.py"
 import mimetypes
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 SITE = "https://knuckledown.app/"
 BOOK = "https://book.knuckledown.app/"
 ROOMS = ("taster", "venues", "prices", "how", "live", "easy", "contact")
@@ -75,6 +77,17 @@ class Page(unittest.TestCase):
     def assert_all_clear(self):
         self.page.wait_for_function(f"() => !{MOVES}.some(a => a.playState === 'running')")
         self.assertEqual(self.page.locator(".kd-ghost").count(), 0)
+
+
+class Files(unittest.TestCase):
+    def test_every_page_asks_for_the_files_it_was_tested_with(self):
+        import stamp
+        self.assertEqual([page.name for page in stamp.pages(ROOT) if stamp.stamped(page) != page.read_text(encoding="utf-8")], [], "run python3 stamp.py")
+
+    def test_the_company_is_named_the_way_the_law_asks(self):
+        footer = re.search(r"<footer>(.*)</footer>", (ROOT / "index.html").read_text(encoding="utf-8"))[1]
+        for part in ("Kenn Mann Massage and Bodywork Limited", "Registered in Scotland, number SC854327", "Registered office: 4th Floor", "G2 4HG"):
+            self.assertIn(part, footer)
 
 
 class Rooms(Page):
