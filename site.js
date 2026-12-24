@@ -28,8 +28,8 @@
   addEventListener('popstate', e => open(location.hash.slice(1) || 'start', e.state?.y));
   let rest = 0; addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(note, 250); }, { passive: true });
   // Whichever room crosses a line a third of the way down is the one you are in.
-  const spy = new IntersectionObserver(seen => seen.forEach(x => { if (x.isIntersecting && door.hidden) mark(x.target.id); }), { rootMargin: '-33% 0px -66% 0px' });
-  [...main.children].forEach(el => spy.observe(el));
+  const spy = () => { const line = innerHeight / 3, el = door.hidden && [...main.children].find(x => { const r = x.getBoundingClientRect(); return r.top <= line && r.bottom > line; }); if (el) mark(el.id); };
+  addEventListener('scroll', spy, { passive: true });
   if (history.state?.y != null) scrollTo(0, history.state.y); else if (!location.hash) history.replaceState({ deep: 0 }, '');
 
   // ---- the sample schedule, with made-up names -------------------------------------
