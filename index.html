@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1A18">
+<title>KnuckleDown - On-site Workplace Massage Glasgow</title>
+<meta name="description" content="On-site seated acupressure for Glasgow workplaces. 15 minutes, fully clothed, no oils. We bring the chair. Book a free taster for two of your staff.">
+<link rel="canonical" href="https://knuckledown.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://knuckledown.app/">
+<meta property="og:title" content="KnuckleDown - On-site Workplace Massage Glasgow">
+<meta property="og:description" content="On-site seated acupressure for Glasgow workplaces. 15 minutes, fully clothed, no oils. We bring the chair. Book a free taster for two of your staff.">
+<meta property="og:image" content="https://knuckledown.app/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KnuckleDown. On-site massage to boost your team. 15 minutes, fully clothed, no oils.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://book.knuckledown.app">
+<link rel="preconnect" href="https://wntqcuyylhoccgycakqi.supabase.co" crossorigin>
+<link rel="preload" href="fonts/Montserrat-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="motion/screens.css">
+<!--
+  knuckledown.app, in the look and moves of the KnuckleDown Sessions iPad app.
+  The front screen is the Sessions board. Each row, and each small button, opens the room it names (motion/site.js).
+  Every row is a plain link to a part of this page, so it all works without scripts.
+  The venues come from the same list as book.knuckledown.app (venues.js). A venue, or an office postcode, opens there.
+  No visitor tracking and no cookies. An email address is sent only by the follow-up form, with its box ticked.
+  Preview with sample data: index.html?demo=1
+-->
+<noscript><style>.js { display: none !important; }</style></noscript>
+</head>
+<body>
+<header class="top" id="bar">
+  <a class="kd" href="#start" data-fly="kd">KnuckleDown</a>
+  <span id="city">Glasgow</span>
+  <a class="ghost slim" id="home" href="#start" hidden>Back to start</a>
+</header>
+
+<main data-at="start">
+  <section id="start" tabindex="-1">
+    <h1 class="hero">On-site massage to boost your team</h1>
+    <nav class="board" aria-label="Start here">
+      <a class="card now" href="#taster"><span class="label"><span data-fly="taster label">Your team</span></span><b class="who" data-fly="taster">Book a free taster</b><span class="note">2 of your staff, 15 minutes each</span></a>
+      <a class="card next" href="#venues"><span class="label"><span data-fly="venues label">You</span></span><b class="who" data-fly="venues">Book a chair massage</b><span class="note">£15 for 15 minutes</span><span class="note one" id="next">Pick your venue, then a time</span></a>
+      <a class="card then" href="#prices"><span class="label">Prices</span><b class="who" data-fly="prices">£200 an hour</b><span class="note">First full session £100 an hour</span></a>
+    </nav>
+    <nav class="small" aria-label="More">
+      <a class="ghost slim" href="#how"><span data-fly="how">How it works</span></a>
+      <a class="ghost slim" href="#live"><span data-fly="live">Live schedule</span></a>
+      <a class="ghost slim" href="#easy"><span data-fly="easy">No hassle</span></a>
+      <a class="ghost slim" href="#contact"><span data-fly="contact">Contact</span></a>
+    </nav>
+  </section>
+
+  <section class="room bare split why" id="why" tabindex="-1">
+    <h2>Physical tension clocks in with you. <span>All day, </span><span>every day.</span></h2>
+    <div class="side">
+      <p>Desk workers need to balance their workflows and the weight of their heads.</p>
+      <p>Acupressure releases built-up tension fast, without taking anyone off the floor.</p>
+      <p><b>More uptime, less hassle.</b></p>
+    </div>
+  </section>
+
+  <section class="room split how" id="how" tabindex="-1" data-parts>
+    <h2><span data-fly="how">How it works</span></h2>
+    <div class="timer"><b>15:00</b><span>15 minutes per person. Fully clothed. No oils.</span></div>
+    <ol class="steps" data-parts>
+      <li><h3>We come to you</h3><p>All equipment provided. One quiet corner. No setup required.</p></li>
+      <li><h3>They sit down</h3><p>Three people an hour, one after another.</p></li>
+      <li><h3>Back at their desks</h3><p>Zero downtime. Sessions run while the team continues working.</p></li>
+    </ol>
+  </section>
+
+  <section class="room split schedule" id="live" tabindex="-1" data-parts>
+    <div class="side" data-parts>
+      <h2>Always know where you stand</h2>
+      <p>A live, editable schedule that doubles as your signup sheet. See who's on right now and who's up next.</p>
+      <p>Team leaders can slot people in or let the team self-add. No chasing, no confusion.</p>
+    </div>
+    <div class="sample" id="sample" data-parts>
+      <div class="line"><span data-fly="live">Live schedule</span><span>Made-up names</span></div>
+      <div class="rows" id="rows" aria-live="polite">
+        <div class="seat now"><span class="label">Now</span><span class="time">11:00</span><b class="who">RB</b></div>
+        <div class="seat next"><span class="label">Next</span><span class="time">11:20</span><b class="who">MK</b></div>
+        <div class="seat then"><span class="label">Then</span><span class="time">12:00</span><b class="who">JD</b></div>
+      </div>
+      <div class="free js" id="free"></div>
+      <button class="go js" id="finish" type="button">Finish · show next</button>
+    </div>
+  </section>
+
+  <section class="room prices" id="prices" tabindex="-1" data-parts>
+    <h2><span>Simple pricing. </span><span>One quiet corner.</span></h2>
+    <div class="tiles" data-parts>
+      <div class="tile"><h3>First full session</h3><b class="who">£100 an hour</b><p>Intro rate, one time</p></div>
+      <div class="tile on"><h3>Standard visit</h3><b class="who" data-fly="prices">£200 an hour</b><p>Three people an hour, two hours minimum</p></div>
+      <div class="tile"><h3>Subscription</h3><b class="who">£150 an hour</b><p>Monthly or more, six visits minimum</p></div>
+    </div>
+    <div class="notes">
+      <p>Travel is included across Greater Glasgow and the SPT area. Further out, we agree a travel supplement with you for each booking.</p>
+      <p>Larger teams are covered with more therapists, in the same format and at the same rates.</p>
+    </div>
+  </section>
+
+  <section class="room easy" id="easy" tabindex="-1" data-parts>
+    <h2><span>No friction. </span><span>No risk. </span><span data-fly="easy">No hassle.</span></h2>
+    <ul class="steps" data-parts>
+      <li><h3>Fully clothed</h3><p>No changing rooms, no oils, no modesty concerns. Straight from desk to session and back.</p></li>
+      <li><h3>All equipment provided</h3><p>You provide a quiet corner for 15 minutes.</p></li>
+      <li><h3>Tried and tested format</h3><p>On-site acupressure has measurable effects on muscular tension and perceived stress. Book one session and see how your team responds.</p></li>
+    </ul>
+  </section>
+
+  <section class="room split taster" id="taster" tabindex="-1" data-parts>
+    <div class="head"><span class="label"><span data-fly="taster label">Your team</span></span><h2><span data-fly="taster">Book a free taster</span></h2></div>
+    <p class="lead">Two of your staff, 15 minutes each. No prep, no disruption, no commitment. We bring everything. You provide the team and the time.</p>
+    <form class="box office" id="office" action="https://book.knuckledown.app/taster" novalidate>
+      <label for="pc"><h3>Your office postcode</h3></label>
+      <div class="typed"><input class="field code" id="pc" maxlength="10" autocapitalize="characters" autocomplete="postal-code" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="G2 1AL"><span class="code" id="pc-typed" data-fly="at" aria-hidden="true"></span></div>
+      <p>Mondays and Fridays, 10:00 to 14:00. We set off from Glasgow city centre, so the times depend on how far away you are.</p>
+      <div class="msg" id="pc-msg" role="status"></div>
+      <button class="go">Show me the times</button>
+    </form>
+    <div class="after">
+      <button class="ghost js" id="remind" type="button">Remind me tomorrow</button>
+      <button class="ghost js" id="write" type="button" aria-expanded="false" aria-controls="follow">Get a follow-up email</button>
+      <p id="sent" role="status"></p>
+      <form class="box follow" id="follow" novalidate hidden>
+        <label for="mail"><h3>Your work email</h3></label>
+        <input class="field" id="mail" type="email" maxlength="254" autocomplete="email" enterkeyhint="go" placeholder="name@company.co.uk">
+        <label class="offer"><input type="checkbox" id="mail-on"><span>I agree that KnuckleDown may email me about office massage sessions <small>From KnuckleDown, a trading name of Kenn Mann Massage and Bodywork Limited. Unsubscribe any time. We keep your address until you do, or for 2 years.</small></span></label>
+        <details class="mail"><summary>How we look after it</summary> <p>We use it only for these emails, because you ticked the box, and never pass it on. It is stored in London by Supabase. To see it or have it deleted, write to info@knuckledown.app. If you are unhappy with how we handle it, you can complain to the ICO at ico.org.uk.</p></details>
+        <div class="msg" id="mail-msg" role="status"></div>
+        <button class="go">Send me the details</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="room venues" id="venues" tabindex="-1" data-parts>
+    <div><span class="label"><span data-fly="venues label">You</span></span><h2><span data-fly="venues">Book a chair massage</span></h2></div>
+    <p>£15 for 15 minutes. Fully clothed, no oils, no changing. Pick your venue, then a time.</p>
+    <div class="places" id="places" data-parts></div>
+    <p id="places-msg"><a id="all-venues" href="https://book.knuckledown.app/">See the venues and times</a></p>
+  </section>
+
+  <section class="room split contact" id="contact" tabindex="-1" data-parts>
+    <img src="logo.png" width="480" height="480" alt="KnuckleDown. Workplace wellness delivered." loading="lazy">
+    <div class="side" data-parts>
+      <h2><span data-fly="contact">Contact</span></h2>
+      <p>Glasgow, Scotland</p>
+      <p><a href="mailto:info@knuckledown.app">info@knuckledown.app</a></p>
+      <button class="ghost js" id="keep" type="button">Save our details</button>
+    </div>
+  </section>
+</main>
+
+<div id="door" hidden></div>
+<footer>KnuckleDown is a trading name of Kenn Mann Massage and Bodywork Limited. Registered in Scotland, number SC854327. <span class="gap">Registered office: address to add before this goes live.</span></footer>
+
+<script src="sessions-config.js"></script>
+<script src="venues.js"></script>
+<script src="motion/stage.js"></script>
+<script src="motion/site.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
