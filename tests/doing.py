@@ -115,7 +115,8 @@ class Doing(rooms.Page):
         self.page.click("#start a[href='#prices']")
         expect(self.page.locator("#prices h2")).to_have_text("A bespoke visit, dedicated to your team.")
         expect(self.page.locator("#prices .tile .who")).to_have_text(["£100 an hour", "£200 an hour", "£150 an hour"])
-        expect(self.page.locator("#prices .gets h3")).to_have_text(["Only your team", "Planned around your day", "We bring everything", "Your own live schedule"])
+        expect(self.page.locator("#prices .gets h3")).to_have_text(["Only your team", "Planned around your day", "We bring everything", "Your own live schedule", "Qualified and insured", "Larger teams covered"])
+        expect(self.page.locator("#prices .gets")).to_contain_text("You get the certificates before every visit.")
 
     def test_our_pages_elsewhere_are_plain_links_that_load_nothing_here(self):
         self.open(SITE + "#contact")
@@ -156,14 +157,29 @@ class Doing(rooms.Page):
         self.leaves_for(BOOK + "taster?")
 
     def test_every_width_fits_and_every_button_is_big_enough(self):
-        for width, height in ((320, 568), (390, 760), (820, 1180), (1180, 820), (1440, 789)):
-            type(self).size = {"width": width, "height": height}
-            self.addCleanup(setattr, type(self), "size", rooms.Page.size)
-            self.open()
-            expect(self.page.locator("#places a").first).to_be_attached()
+        self.venues = {**rooms.VENUES, "venues": [{**v, "name": v["name"] + ", Long Example Street"} for v in rooms.VENUES["venues"]]}       # as long as a real one
+        small = "[...document.querySelectorAll('a, button, input:not([type=checkbox])')].filter(e => e.offsetParent).map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height < 43.5 && !e.closest('p')).map(([e]) => e.outerHTML.slice(0, 90))"
+        press = "([what, times]) => { for (let i = 0; i < times; i++) document.querySelector(what).click(); }"
+        self.open(reduced_motion="reduce")
+        expect(self.page.locator("#places a").first).to_be_attached()
+        for width, height in ((320, 553), (344, 740), (360, 640), (375, 667), (390, 760), (430, 740), (560, 800), (760, 1000), (820, 1180), (1180, 820), (1440, 789)):
+            self.page.set_viewport_size({"width": width, "height": height})
+            for what, times in (("#home", 1), ("#start a[href='#live']", 1), ("#free button", 1), ("#finish", 2), ("#finish", 3), ("#finish", 1), ("#write", 1), ("#office .go", 1), ("#follow .go", 1), ("#write", 1)):
+                self.page.evaluate(press, [what, times])
+                self.assertEqual(self.page.evaluate(rooms.LOOSE), [], (width, what))
+                self.assertLessEqual(max(self.page.evaluate(rooms.EDGES)), 1, (width, what))
             self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
-            small = "[...document.querySelectorAll('a, button, input:not([type=checkbox])')].filter(e => e.offsetParent).map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height < 43.5 && !e.closest('p')).map(([e]) => e.outerHTML.slice(0, 90))"
-            self.assertEqual(self.page.evaluate(small), [], (width, height))
+            self.assertEqual(self.page.evaluate(small), [], width)
+
+    def test_the_first_picture_of_the_next_page_fits_a_small_phone(self):
+        self.size = {"width": 320, "height": 553}
+        self.venues = {**rooms.VENUES, "venues": [{**rooms.VENUES["venues"][0], "name": "Fictional Offices, Long Example Street"}]}
+        for way in ("[data-v=north]", "#office .go"):
+            self.open(reduced_motion="reduce")
+            expect(self.page.locator("#places a").first).to_be_attached()
+            self.page.fill("#pc", "PA1 1AA")
+            self.assertEqual(self.page.evaluate("way => { document.querySelector(way).click(); return (" + rooms.LOOSE + ")(); }", way), [], way)
+            self.page.wait_for_url(re.compile("^" + re.escape(BOOK)))
 
 
 if __name__ == "__main__":

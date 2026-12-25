@@ -24,11 +24,28 @@ VENUES = {"today": "2026-12-09", "now": "12:00:00", "venues": [
     for slug, name, day in (("north", "Fictional <North>", "2026-12-09"), ("south", "Fictional South", "2027-01-07"), ("east", "Fictional East", None))]}
 MOVES = "document.getAnimations({subtree: true}).filter(a => a.effect.getComputedTiming().iterations < Infinity)"
 SAFE = "[...document.querySelectorAll('.kd-ghost')].every(g => g.inert && g.ariaHidden === 'true' && !g.id && !g.querySelector('[id]'))"
+# What sticks out of the panel it is on, and buttons whose words need a second line.
+LOOSE = """() => { const bad = new Set(), css = e => getComputedStyle(e), n = parseFloat, say = (e, what) => bad.add(what + ': ' + e.innerText.trim().slice(0, 40));
+  const painted = e => e === document.body || css(e).backgroundColor !== 'rgba(0, 0, 0, 0)' || n(css(e).borderLeftWidth) > 0;
+  const under = e => painted(e) ? e : under(e.parentElement);
+  const fit = (r, p, e) => { const b = p.getBoundingClientRect(), s = css(p);
+    if (r.left < b.left + n(s.paddingLeft) + n(s.borderLeftWidth) - .6 || r.right > b.right - n(s.paddingRight) - n(s.borderRightWidth) + .6) say(e, 'sticks out'); };
+  document.querySelectorAll('header *, main *, #door *').forEach(e => { if (e.getClientRects().length && painted(e)) fit(e.getBoundingClientRect(), under(e.parentElement), e); });
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) { const e = words.currentNode.parentElement, r = document.createRange(); r.selectNodeContents(words.currentNode);
+    if (!words.currentNode.data.trim() || !e.getClientRects().length) continue;
+    [...r.getClientRects()].forEach(x => fit(x, under(e), e));
+    if (e.closest('button, .ghost, .label') && r.getBoundingClientRect().height > 1.9 * n(css(e).fontSize)) say(e, 'needs two lines'); }
+  return [...bad]; }"""
+# The sample list: how many places its bubbles start and end at, and its times and initials start at. One each, or it looks untidy.
+EDGES = """() => [['.seat, #finish, .line', 'left'], ['.seat, #finish, .line', 'right'], ['.seat .time', 'left'], ['.seat .who', 'left']].map(([what, side]) =>
+  new Set([...document.querySelectorAll(what)].map(e => Math.round(e.getBoundingClientRect()[side] * 2) / 2)).size)"""
+DRAWN = "new Promise(done => new ResizeObserver(() => done(0)).observe(document.body))"      # the page as an eye next sees it
 MIDDLE = "el => { const r = el.getBoundingClientRect(); return [r.left, r.top + r.height / 2]; }"
 
 
 class Page(unittest.TestCase):
-    size, blocked, down = {"width": 390, "height": 760}, "", False
+    size, blocked, down, venues, held = {"width": 390, "height": 760}, "", False, VENUES, None
 
     @classmethod
     def setUpClass(cls):
@@ -57,17 +74,21 @@ class Page(unittest.TestCase):
         if url.hostname != urlsplit(SITE).hostname:
             if route.request.method != "OPTIONS":
                 self.sent.append((url.path.rsplit("/", 1)[-1], route.request.post_data_json))
-            return route.fulfill(status=500 if self.down else 200, json=VENUES if "sess_venues_public" in url.path else {"ok": True},
-                                 headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+            return self.held.append(route) if self.held is not None else self.answer(route)
         path = ROOT / (url.path.lstrip("/") or "index.html")
         if not path.is_file() or (self.blocked and self.blocked in url.path):
             return route.abort()
         route.fulfill(body=path.read_bytes(), content_type=mimetypes.guess_type(path)[0] or "font/woff2")
 
+    def answer(self, route):
+        route.fulfill(status=500 if self.down else 200, json=self.venues if "sess_venues_public" in route.request.url else {"ok": True},
+                      headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"})
+
     def at(self):
         return self.page.evaluate("document.querySelector('main').dataset.at")
 
     def assert_in(self, room):
+        self.page.evaluate(DRAWN)
         self.assertEqual(self.at(), room)
         self.assertEqual(urlsplit(self.page.url).fragment, "" if room == "start" else room)
         top = self.page.evaluate("id => { const el = document.getElementById(id), r = el.getBoundingClientRect(); return r.top - parseFloat(getComputedStyle(el).scrollMarginTop || 0); }", room)
@@ -134,9 +155,56 @@ class Rooms(Page):
         self.page.evaluate("document.getElementById('prices').scrollIntoView()")
         self.page.wait_for_function("document.querySelector('main').dataset.at === 'prices'")
         expect(self.page.locator("#home")).to_be_visible()
-        self.page.wait_for_function("history.state.y > 0")
+        self.page.wait_for_function("history.state?.at === 'prices'")
         self.page.reload()
         self.page.wait_for_function("document.querySelector('main').dataset.at === 'prices'")
+
+    def test_the_page_stands_still_when_the_venues_come_in_late(self):
+        self.open(SITE + "#contact")
+        expect(self.page.locator("#places a").first).to_be_attached()
+        self.page.wait_for_function("history.state?.at === 'contact'")
+        self.held = []
+        self.page.reload()                                                              # as when someone comes back from another site
+        self.page.wait_for_function("document.querySelector('main').dataset.at === 'contact'")
+        self.assert_in("contact")
+        self.page.wait_for_timeout(50)
+        while self.held:
+            self.answer(self.held.pop())
+        expect(self.page.locator("#places a").first).to_be_attached()
+        self.page.wait_for_timeout(100)
+        self.assert_in("contact")
+
+    def test_a_scroll_in_the_same_moment_is_not_taken_back(self):
+        self.held = []
+        self.open(SITE + "#contact")
+        self.page.wait_for_function("history.state?.at === 'contact'")
+        self.page.evaluate("document.fonts.ready.then(() => 0)")
+        room = "id => document.getElementById(id).getBoundingClientRect().top"
+        self.page.evaluate("scrollBy(0, -300)")
+        self.page.wait_for_timeout(50)
+        before = self.page.evaluate(room, "contact")
+        self.page.evaluate("document.getElementById('places').style.paddingTop = '90px', scrollBy(0, 40)")    # a list that comes in as you scroll
+        self.page.wait_for_timeout(100)
+        self.assertAlmostEqual(self.page.evaluate(room, "contact"), before - 40, delta=1)
+
+    def test_you_keep_your_place_when_the_phone_turns_on_its_side(self):
+        self.open(SITE + "#prices")
+        for width, height in ((760, 390), (390, 760)):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.page.wait_for_timeout(100)
+            self.assert_in("prices")
+
+    def test_the_email_form_opens_where_you_tapped_with_the_next_room_on_the_screen(self):
+        self.open(SITE + "#taster")
+        expect(self.page.locator("#places a").first).to_be_attached()
+        self.page.evaluate("document.fonts.ready.then(() => 0)")
+        high = "Math.round(document.getElementById('write').getBoundingClientRect().top)"
+        self.page.evaluate(f"scrollBy(0, {high} - 80)")
+        self.page.wait_for_function("document.querySelector('main').dataset.at === 'venues'")
+        self.page.click("#write")
+        self.page.wait_for_timeout(100)
+        self.assertEqual(self.page.evaluate(high), 80)
+        expect(self.page.locator("#mail")).to_be_in_viewport()
 
     def test_the_sample_schedule_moves_everyone_up_and_starts_again(self):
         self.open(SITE + "#live")

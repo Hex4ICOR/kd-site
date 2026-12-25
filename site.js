@@ -7,30 +7,39 @@
 
   // ---- rooms ---------------------------------------------------------------------
   // A row or a small button opens its room. Back, and "Back to start", put it away in the same row again.
-  // history.state: deep is how many rooms in from the front screen, y is how far down the page it was.
+  // history.state: deep is how many rooms in from the front screen, at is the room it was in, y is how far down that room.
   history.scrollRestoration = 'manual';
-  const mark = id => { main.dataset.at = id; $('home').hidden = id === 'start'; $('city').hidden = id !== 'start'; };
-  const note = () => { if (door.hidden) history.replaceState({ ...history.state, y: scrollY }, ''); };
-  function open(id, y) {
-    const el = $(id)?.matches('main > *') ? $(id) : $('start'), from = main.dataset.at;
-    change(() => { shut(); y != null ? scrollTo(0, y) : el.id === 'start' ? scrollTo(0, 0) : el.scrollIntoView(); mark(el.id); note(); });
-    (el.querySelector(`a[href="#${from}"]`) || el).focus({ preventScroll: true });              // the keyboard follows: into the room, and back to its row
+  const starts = id => ($(id) || main).offsetTop;
+  let place = { at: 'start', y: 0 }, from = starts('start'), wide = innerWidth;         // where you are, where that room starts on the page, and how wide the page is
+  const mark = id => { main.dataset.at = id; $('home').hidden = id === 'start'; $('city').hidden = id !== 'start'; from = starts(id); wide = innerWidth; place = { at: id, y: scrollY - from }; };
+  const back = to => scrollTo(0, starts(to.at) + to.y), pin = () => history.replaceState({ ...history.state, ...place }, '');
+  const note = () => { if (door.hidden) { follow(); pin(); } };
+  function open(id, was) {
+    const el = $(id)?.matches('main > *') ? $(id) : $('start'), at = main.dataset.at;
+    change(() => { shut(); was?.at ? back(was) : el.id === 'start' ? scrollTo(0, 0) : el.scrollIntoView(); mark(el.id); pin(); });
+    (el.querySelector(`a[href="#${at}"]`) || el).focus({ preventScroll: true });                // the keyboard follows: into the room, and back to its row
+  }
+  // Whichever room crosses a line a third of the way down is the one you are in. The typeface or the venues can come in late
+  // and move it. Then the page moves along, unless the browser has done so, and you see the same as before.
+  // When a phone turns on its side, the page goes back to your place in the room.
+  function follow() {
+    if (main.hidden) return;
+    const start = starts(place.at), line = innerHeight / 3;
+    if (innerWidth !== wide) back(place); else if (start !== from && Math.abs(scrollY - start - place.y) >= 1) scrollBy(0, start - from);
+    mark([...main.children].find(x => { const r = x.getBoundingClientRect(); return r.top <= line && r.bottom > line; })?.id || place.at);
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const id = a.hash.slice(1), deep = history.state?.deep;
     e.preventDefault(); note();
-    if (!door.hidden) { stop(); return change(() => { shut(); mark(main.dataset.at); scrollTo(0, seat); }); }
+    if (!door.hidden) { stop(); return change(() => { shut(); back(place); mark(place.at); }); }
     if (id === 'start' && deep) return history.go(-deep);
     history.pushState(id === 'start' ? { deep: 0 } : { deep: deep >= 0 ? deep + 1 : null }, '', id === 'start' ? location.pathname + location.search : a.hash);
     open(id);
   });
-  addEventListener('popstate', e => open(location.hash.slice(1) || 'start', e.state?.y));
-  let rest = 0; addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(note, 250); }, { passive: true });
-  // Whichever room crosses a line a third of the way down is the one you are in.
-  const spy = () => { const line = innerHeight / 3, el = door.hidden && [...main.children].find(x => { const r = x.getBoundingClientRect(); return r.top <= line && r.bottom > line; }); if (el) mark(el.id); };
-  addEventListener('scroll', spy, { passive: true });
-  if (history.state?.y != null) scrollTo(0, history.state.y); else if (location.hash) $(location.hash.slice(1))?.scrollIntoView(); else history.replaceState({ deep: 0 }, '');
+  addEventListener('popstate', e => open(location.hash.slice(1) || 'start', e.state));
+  let rest = 0; addEventListener('scroll', () => { follow(); clearTimeout(rest); rest = setTimeout(note, 250); }, { passive: true });
+  new ResizeObserver(follow).observe(main);
 
   // ---- the sample schedule, with made-up names -------------------------------------
   // Tap a free time to go on the list. Finish moves everyone up, as on the iPad.
@@ -56,15 +65,15 @@
   // This page turns into the first frame of the page it opens, so the two feel like one. The markup is theirs (v.html and taster.html).
   // It turns back when the visitor comes back, or calls it off.
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), foot = document.querySelector('body > footer');
-  let seat = 0, going = 0;
+  let going = 0;
   function leave(to, frame, other = '') {
     note();
-    change(() => { seat = scrollY; door.innerHTML = frame; door.hidden = false; main.hidden = foot.hidden = true;
+    change(() => { door.innerHTML = frame; door.hidden = false; main.hidden = foot.hidden = true;
       $('home').textContent = other; $('home').hidden = !other; $('city').hidden = true; scrollTo(0, 0); });
     going = setTimeout(() => location.assign(to), window.KDMotion && !calm.matches ? 300 : 0);
   }
   function shut() { clearTimeout(going); if (door.hidden) return; door.hidden = true; main.hidden = foot.hidden = false; $('home').textContent = 'Back to start'; }
-  addEventListener('pageshow', () => { if (!door.hidden) change(() => { shut(); mark(main.dataset.at); scrollTo(0, seat); }); });
+  addEventListener('pageshow', () => { if (!door.hidden) change(() => { shut(); back(place); mark(place.at); }); });
 
   // ---- venues -------------------------------------------------------------------------
   const db = new URLSearchParams(location.search).get('demo') === '1' ? sample() : live, BOOK = $('all-venues').href;
@@ -101,7 +110,7 @@
     note: 'Two of your staff, 15 minutes each. Book at ' + $('office').action, ahead: 0 });
 
   // ---- a follow-up email, and our details -------------------------------------------------
-  $('write').onclick = () => { const open = $('follow').hidden; $('follow').hidden = !open; $('write').setAttribute('aria-expanded', open); if (open) $('mail').focus(); };
+  $('write').onclick = () => { const open = $('follow').hidden; $('follow').hidden = !open; mark(place.at); $('write').setAttribute('aria-expanded', open); if (open) $('mail').focus(); };
   $('follow').onsubmit = async e => {
     e.preventDefault();
     const email = $('mail').value.trim(), say = text => { $('mail-msg').textContent = text; };
@@ -116,4 +125,8 @@
   };
   $('keep').onclick = () => save('KnuckleDown.vcf', 'text/vcard', ['BEGIN:VCARD', 'VERSION:3.0', 'N:;;;;', 'FN:KnuckleDown', 'ORG:KnuckleDown', 'X-ABSHOWAS:COMPANY', 'TITLE:On-site workplace massage',
     'TEL;TYPE=WORK,VOICE:+447413957414', 'EMAIL;TYPE=WORK:info@knuckledown.app', 'URL:https://knuckledown.app', 'END:VCARD'].join('\r\n'));
+
+  // ---- where this page was left, or the room in its address, now that all of it is drawn ----
+  if (history.state?.at) back(history.state); else if (location.hash) $(location.hash.slice(1))?.scrollIntoView(); else history.replaceState({ deep: 0 }, '');
+  note();
 })();
