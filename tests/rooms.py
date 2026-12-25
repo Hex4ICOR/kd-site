@@ -45,7 +45,7 @@ MIDDLE = "el => { const r = el.getBoundingClientRect(); return [r.left, r.top + 
 
 
 class Page(unittest.TestCase):
-    size, blocked, down, venues, held = {"width": 390, "height": 760}, "", False, VENUES, None
+    size, blocked, down, venues, held, stays = {"width": 390, "height": 760}, "", False, VENUES, None, False
 
     @classmethod
     def setUpClass(cls):
@@ -70,7 +70,7 @@ class Page(unittest.TestCase):
         url = urlsplit(route.request.url)
         if url.hostname == urlsplit(BOOK).hostname:
             self.went.append(route.request.url)
-            return route.fulfill(body="<title>Booking</title>", content_type="text/html")
+            return route.fulfill(status=204) if self.stays else route.fulfill(body="<title>Booking</title>", content_type="text/html")
         if url.hostname != urlsplit(SITE).hostname:
             if route.request.method != "OPTIONS":
                 self.sent.append((url.path.rsplit("/", 1)[-1], route.request.post_data_json))
@@ -173,6 +173,44 @@ class Rooms(Page):
         expect(self.page.locator("#places a").first).to_be_attached()
         self.page.wait_for_timeout(100)
         self.assert_in("contact")
+
+    def test_a_page_that_loads_again_shows_your_room_from_the_start(self):
+        self.open(SITE + "#contact")
+        self.page.wait_for_function("history.state?.at === 'contact'")
+        self.page.evaluate("document.fonts.ready.then(() => 0)")
+        self.blocked = "site.js"                                                        # as if the script were still on its way
+        self.page.reload(wait_until="load")
+        self.page.evaluate(DRAWN)
+        self.assertLess(self.page.evaluate("Math.abs(document.getElementById('contact').getBoundingClientRect().top)"), 200)
+        self.blocked = ""
+        self.page.reload()
+        self.page.wait_for_function("document.querySelector('main').dataset.at === 'contact'")
+        self.assertEqual(self.page.evaluate("history.scrollRestoration"), "manual")
+        self.assert_in("contact")
+
+    def test_a_page_the_browser_kept_brings_you_back_to_your_place(self):
+        kept = """what => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+          scrollBy(0, 357); return document.querySelector('main').hidden; }"""                 # the last step is what Safari on a Mac does
+        self.stays = True
+        self.open(SITE + "#venues")
+        self.page.locator("#places a").first.wait_for()
+        self.page.evaluate("document.fonts.ready.then(() => scrollBy(0, 40))")
+        self.page.wait_for_function("history.state?.y > 40")                            # you have stopped scrolling
+        home = "y => scrollY === y && document.querySelector('main').dataset.at === 'venues' && history.scrollRestoration === 'manual'"
+        here = self.page.evaluate("scrollY")
+        self.assertFalse(self.page.evaluate(kept))
+        self.page.wait_for_function(home, arg=here)
+        self.page.locator("#places a").first.click()                                    # and the same from the way to the booking page
+        expect(self.page.locator("#door")).to_be_visible()
+        self.page.wait_for_function("location.hash === '#venues'")
+        while not self.went:
+            self.page.wait_for_timeout(20)
+        self.assertFalse(self.page.evaluate(kept))
+        self.page.wait_for_function(home, arg=here)
+        expect(self.page.locator("#door")).to_be_hidden()
+        self.page.wait_for_timeout(300)                                                 # and there it stays
+        self.assertTrue(self.page.evaluate(home, here))
+        self.assert_all_clear()
 
     def test_a_scroll_in_the_same_moment_is_not_taken_back(self):
         self.held = []
