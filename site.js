@@ -13,7 +13,7 @@
   const note = () => { if (door.hidden) history.replaceState({ ...history.state, y: scrollY }, ''); };
   function open(id, y) {
     const el = $(id)?.matches('main > *') ? $(id) : $('start'), from = main.dataset.at;
-    change(() => { shut(); y != null ? scrollTo(0, y) : el.id === 'start' ? scrollTo(0, 0) : el.scrollIntoView(); mark(el.id); });
+    change(() => { shut(); y != null ? scrollTo(0, y) : el.id === 'start' ? scrollTo(0, 0) : el.scrollIntoView(); mark(el.id); note(); });
     (el.querySelector(`a[href="#${from}"]`) || el).focus({ preventScroll: true });              // the keyboard follows: into the room, and back to its row
   }
   document.addEventListener('click', e => {
@@ -30,7 +30,7 @@
   // Whichever room crosses a line a third of the way down is the one you are in.
   const spy = () => { const line = innerHeight / 3, el = door.hidden && [...main.children].find(x => { const r = x.getBoundingClientRect(); return r.top <= line && r.bottom > line; }); if (el) mark(el.id); };
   addEventListener('scroll', spy, { passive: true });
-  if (history.state?.y != null) scrollTo(0, history.state.y); else if (!location.hash) history.replaceState({ deep: 0 }, '');
+  if (history.state?.y != null) scrollTo(0, history.state.y); else if (location.hash) $(location.hash.slice(1))?.scrollIntoView(); else history.replaceState({ deep: 0 }, '');
 
   // ---- the sample schedule, with made-up names -------------------------------------
   // Tap a free time to go on the list. Finish moves everyone up, as on the iPad.

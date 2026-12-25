@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://wntqcuyylhoccgycakqi.supabase.co" crossorigin>
 <link rel="preload" href="fonts/Montserrat-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="look.css?v=33f1a122">
-<link rel="stylesheet" href="site.css?v=e2bef8e8">
+<link rel="stylesheet" href="site.css?v=e4be87be">
 <link rel="stylesheet" href="motion/screens.css?v=44944325">
 <!--
   knuckledown.app, in the look and moves of the KnuckleDown Sessions iPad app.
@@ -30,6 +30,7 @@
   Every row is a plain link to a part of this page, so it all works without scripts.
   The venues come from the same list as book.knuckledown.app (venues.js). A venue, or an office postcode, opens there.
   No visitor tracking and no cookies. An email address is sent only by the follow-up form, with its box ticked.
+  Google, Facebook and Instagram are plain links: nothing of theirs is loaded here, so they hear nothing until one is pressed.
   Preview with sample data: index.html?demo=1
 -->
 <noscript><style>.js { display: none !important; }</style></noscript>
@@ -47,7 +48,7 @@
     <nav class="board" aria-label="Start here">
       <a class="card now" href="#taster"><span class="label"><span data-fly="taster label">Your team</span></span><b class="who" data-fly="taster">Book a free taster</b><span class="note">2 of your staff, 15 minutes each</span></a>
       <a class="card next" href="#venues"><span class="label"><span data-fly="venues label">You</span></span><b class="who" data-fly="venues">Book a chair massage</b><span class="note">£15 for 15 minutes</span><span class="note one" id="next">Pick your venue, then a time</span></a>
-      <a class="card then" href="#prices"><span class="label">Prices</span><b class="who" data-fly="prices">£200 an hour</b><span class="note">First full session £100 an hour</span></a>
+      <a class="card then" href="#prices"><span class="label">Your business</span><b class="who" data-fly="prices">£200 an hour</b><span class="note">A bespoke visit, dedicated to your team</span></a>
     </nav>
     <nav class="small" aria-label="More">
       <a class="ghost slim" href="#how"><span data-fly="how">How it works</span></a>
@@ -95,11 +96,21 @@
   </section>
 
   <section class="room prices" id="prices" tabindex="-1" data-parts>
-    <h2><span>Simple pricing. </span><span>One quiet corner.</span></h2>
+    <div><span class="label">Your business</span><h2><span>A bespoke visit, </span><span>dedicated to your team.</span></h2></div>
+    <p>At a venue, one person books 15 minutes for £15. <b>Your business books the whole visit: set aside for you, planned with you, brought to you.</b></p>
     <div class="tiles" data-parts>
       <div class="tile"><h3>First full session</h3><b class="who">£100 an hour</b><p>Intro rate, one time</p></div>
       <div class="tile on"><h3>Standard visit</h3><b class="who" data-fly="prices">£200 an hour</b><p>Three people an hour, two hours minimum</p></div>
       <div class="tile"><h3>Subscription</h3><b class="who">£150 an hour</b><p>Monthly or more, six visits minimum</p></div>
+    </div>
+    <div class="gets" data-parts>
+      <span class="label">With every visit</span>
+      <ul class="steps" data-parts>
+        <li><h3>Only your team</h3><p>We keep the hours for you. Nobody else can book them.</p></li>
+        <li><h3>Planned around your day</h3><p>Tell us the day and times that suit you. We fit the order around your meetings.</p></li>
+        <li><h3>We bring everything</h3><p>We carry the chair in and set it up in one quiet corner. Nobody has to leave the building.</p></li>
+        <li><h3>Your own live schedule</h3><p>Your people pick their times, and you can change the order on the day.</p></li>
+      </ul>
     </div>
     <div class="notes">
       <p>Travel is included across Greater Glasgow and the SPT area. Further out, we agree a travel supplement with you for each booking.</p>
@@ -154,6 +165,11 @@
       <h2><span data-fly="contact">Contact</span></h2>
       <p>Glasgow, Scotland</p>
       <p><a href="mailto:info@knuckledown.app">info@knuckledown.app</a></p>
+      <nav class="pages" aria-label="KnuckleDown on other sites">
+        <a class="page" href="https://g.page/r/CTgivibqYDxCEBM"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M228,128a100,100,0,1,1-22.86-63.64,12,12,0,0,1-18.51,15.28A76,76,0,1,0,203.05,140H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128Z"/></svg>Google</a>
+        <a class="page" href="https://www.facebook.com/knuckledownglasgow"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm12,191.13V156h20a12,12,0,0,0,0-24H140V112a12,12,0,0,1,12-12h16a12,12,0,0,0,0-24H152a36,36,0,0,0-36,36v20H96a12,12,0,0,0,0,24h20v55.13a84,84,0,1,1,24,0Z"/></svg>Facebook</a>
+        <a class="page" href="https://www.instagram.com/knuckledownglasgow/"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,72a24,24,0,1,1,24-24A24,24,0,0,1,128,152ZM176,20H80A60.07,60.07,0,0,0,20,80v96a60.07,60.07,0,0,0,60,60h96a60.07,60.07,0,0,0,60-60V80A60.07,60.07,0,0,0,176,20Zm36,156a36,36,0,0,1-36,36H80a36,36,0,0,1-36-36V80A36,36,0,0,1,80,44h96a36,36,0,0,1,36,36ZM196,76a16,16,0,1,1-16-16A16,16,0,0,1,196,76Z"/></svg>Instagram</a>
+      </nav>
       <button class="ghost js" id="keep" type="button">Save our details</button>
     </div>
   </section>
@@ -166,6 +182,6 @@
 <script src="venues.js?v=8615d3a2"></script>
 <script src="motion/stage.js?v=86b996d3"></script>
 <script src="motion/site.js?v=04095d37"></script>
-<script src="site.js?v=0c0dee34"></script>
+<script src="site.js?v=6098af33"></script>
 </body>
 </html>
