@@ -22,7 +22,7 @@ section[tabindex]:focus { outline: none; }                       /* a room takes
 .card::after { content: ''; position: absolute; top: clamp(12px, 2.4vw, 26px); right: clamp(14px, 2.6vw, 28px); width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--right) center / contain no-repeat; mask: var(--right) center / contain no-repeat; }
 .card .who { margin-top: auto; padding-top: 4px; font-size: clamp(22px, 3.6vw, 46px); }
 .card.now .who, .room.taster h2 { font-size: clamp(37px, 10.6vw, 92px); }
-.note { font-weight: 600; font-size: clamp(14px, 1.7vw, 19px); }
+.note { font-weight: 600; font-size: clamp(14px, 1.7vw, 19px); text-wrap: balance; }
 .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -4px; }
 .small { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -53,9 +53,9 @@ section[tabindex]:focus { outline: none; }                       /* a room takes
 .seat.then .time { font-size: clamp(16px, 1.8vw, 20px); } .seat.then .who { font-size: clamp(24px, 3vw, 34px); }
 .free { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .free button { padding: 10px 14px; font-size: 16px; min-height: 44px; } .free > span { color: var(--muted); font-weight: 600; font-size: 15px; }
 
-.tiles { display: grid; gap: 14px; } .tile { border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); background: var(--next); display: grid; gap: 6px; align-content: end; }
-.tile .who { font-size: clamp(28px, 3.4vw, 40px); justify-self: start; white-space: nowrap; } .tile h3 { font-size: clamp(16px, 1.8vw, 19px); } .tile.on { background: var(--now); color: #fff; } .tile.on p { color: #fff; }
-.notes { display: grid; gap: 12px; }
+.tiles { display: grid; gap: 14px; } .tile { border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); background: var(--next); display: grid; gap: 6px; align-content: start; }
+.tile .who { font-size: clamp(28px, 3.4vw, 40px); justify-self: start; white-space: nowrap; } .tile h3 { font-size: clamp(16px, 1.8vw, 19px); } .tile p, .prices h2 span { text-wrap: balance; } .tile.on { background: var(--now); color: #fff; } .tile.on p { color: #fff; }
+.gets { display: grid; gap: 14px; } .notes { display: grid; gap: 12px; }
 .easy h2 { font-size: clamp(36px, 13vw, 108px); } .easy h2 span, .prices h2 span { display: block; } .easy h2 [data-fly] { width: fit-content; }
 
 .taster { background: var(--now); grid-template-rows: auto auto auto 1fr; } .taster .lead { color: #fff; }
@@ -66,7 +66,10 @@ section[tabindex]:focus { outline: none; }                       /* a room takes
 .after { display: grid; gap: 10px; align-content: end; } .after > .ghost { color: #fff; border-color: rgb(255 255 255 / .45); } .after > p { color: #fff; font-weight: 700; } .after > p:empty { display: none; }
 
 .venues { background: var(--next); align-content: start; } .venues h2 { font-size: clamp(20px, 6.3vw, 76px); white-space: nowrap; } .venues .none { border-color: var(--done); }
-.contact img { width: min(100%, 420px); height: auto; border-radius: 22px; }
+.contact img { width: 100%; height: clamp(150px, 100svh - 405px, 314px); object-fit: contain; background: var(--brand); border-radius: 22px; }      /* on a phone it takes what the rest leaves, so all of it is on one screen */
+.pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.page { display: grid; justify-items: center; gap: 6px; padding: 14px 2px 12px; border-radius: 12px; background: var(--next); color: var(--ink); font-weight: 700; font-size: clamp(13px, 3.8vw, 15px); text-decoration: none; }
+.page svg { width: 28px; height: 28px; fill: currentColor; }
 body > footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
 
 @media (max-width: 359px) { #home { white-space: nowrap; width: auto; padding-inline: 9px; } }
@@ -78,10 +81,11 @@ body > footer { margin-top: 24px; color: var(--muted); font-size: 13px; }
   .room.split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .how h2, .taster .head { grid-column: 1 / -1; }
   .how { grid-template-rows: auto 1fr; } .timer b { font-size: clamp(90px, 13vw, 168px); }
   .room.schedule { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-content: stretch; } .schedule h2 { font-size: clamp(34px, 4.8vw, 56px); }
-  .tiles, .easy .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tile { min-height: 220px; } .notes { grid-template-columns: 1fr 1fr; gap: 28px; }
+  .prices h2 { font-size: clamp(40px, 5.6vw, 64px); } .gets .steps, .notes { grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+  .tiles, .easy .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tile { min-height: 150px; }
   .taster { grid-template-rows: auto auto 1fr; } .taster form.office { grid-row: 2 / span 2; grid-column: 2; align-self: start; }
   .venues .places { grid-template-columns: 1fr 1fr; }
-  .contact { align-content: center; align-items: end; }
+  .contact { align-content: center; align-items: end; } .contact img { width: min(100%, 420px); height: auto; }
 }
 
 /* On the way to book.knuckledown.app, this is the first frame of the page it opens (book.css and taster.html). */
@@ -92,5 +96,6 @@ header:has(~ main[hidden]) { max-width: 560px; }
 
 @media (prefers-reduced-motion: no-preference) {
   #home, #city { animation: kd-fade var(--kd-motion-default) ease; }
+  .page { transition: transform var(--kd-motion-fast) var(--kd-ease-move); } .page:active { transform: scale(.96); }
   .follow { animation: kd-rise var(--kd-motion-default) var(--kd-ease-enter); }
 }

@@ -109,6 +109,27 @@ class Doing(rooms.Page):
         self.assertEqual(name, "KnuckleDown.vcf")
         self.assertIn("EMAIL;TYPE=WORK:info@knuckledown.app", text)
 
+    def test_a_business_sees_what_its_rate_buys(self):
+        self.open()
+        expect(self.page.locator("#start a[href='#prices'] .note")).to_have_text("A bespoke visit, dedicated to your team")
+        self.page.click("#start a[href='#prices']")
+        expect(self.page.locator("#prices h2")).to_have_text("A bespoke visit, dedicated to your team.")
+        expect(self.page.locator("#prices .tile .who")).to_have_text(["£100 an hour", "£200 an hour", "£150 an hour"])
+        expect(self.page.locator("#prices .gets h3")).to_have_text(["Only your team", "Planned around your day", "We bring everything", "Your own live schedule"])
+
+    def test_our_pages_elsewhere_are_plain_links_that_load_nothing_here(self):
+        self.open(SITE + "#contact")
+        self.assertLessEqual(self.page.locator("#contact").bounding_box()["height"], self.size["height"] - 78)       # all of it on one screen
+        for name, address in (("Google", "https://g.page/r/CTgivibqYDxCEBM"), ("Facebook", "https://www.facebook.com/knuckledownglasgow"),
+                              ("Instagram", "https://www.instagram.com/knuckledownglasgow/")):
+            self.assertLessEqual({what for what, _ in self.sent}, {"sess_venues_public"})
+            self.page.get_by_role("link", name=name, exact=True).click()
+            self.page.wait_for_url(address)
+            self.page.go_back()
+            self.page.wait_for_function("document.querySelector('main').dataset.at === 'contact'")
+            self.assert_in("contact")
+            self.sent.clear()
+
     # ---- without the extras ----
 
     def test_everything_is_instant_with_reduce_motion_or_no_motion_files(self):
