@@ -73,7 +73,18 @@
     going = setTimeout(() => location.assign(to), window.KDMotion && !calm.matches ? 300 : 0);
   }
   function shut() { clearTimeout(going); if (door.hidden) return; door.hidden = true; main.hidden = foot.hidden = false; $('home').textContent = 'Back to start'; }
-  addEventListener('pageshow', () => { if (!door.hidden) change(() => { shut(); back(place); mark(place.at); }); });
+
+  // ---- away and back again --------------------------------------------------------------
+  // While you are away, the browser keeps your place too. If it has to load the page again, your room is the first thing it draws.
+  // If it kept the page, you come back to the same place in the same room. Safari on a Mac moves the page once more by itself, so a moment later it is put right.
+  let left = place;
+  addEventListener('pagehide', () => { left = place; history.scrollRestoration = 'auto'; });
+  addEventListener('pageshow', e => {
+    history.scrollRestoration = 'manual'; if (!e.persisted) return;
+    const home = () => { back(left); mark(left.at); };
+    if (!door.hidden) change(() => { shut(); home(); });
+    requestAnimationFrame(home);
+  });
 
   // ---- venues -------------------------------------------------------------------------
   const db = new URLSearchParams(location.search).get('demo') === '1' ? sample() : live, BOOK = $('all-venues').href;
